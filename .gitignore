@@ -10,3 +10,8 @@ lib/
 *.log
 *.zip
 .DS_Store
+
+# 离线打包产物（锁文件 release/plugins.lock.json 需提交）
+.pack-verify/
+release/artifacts/
+

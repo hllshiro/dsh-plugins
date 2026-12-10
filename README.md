@@ -22,6 +22,7 @@ pnpm dev        # 注入后启动 dsh web（后台 watch 重建插件）
 | `packages/*` | 插件包，一个插件一个包（清单见下） |
 | `scripts/plugin-build.ts` | 构建共享预设：宿主半 ESM，客户端半产出 `__ModuleLoader__` 工厂包装 |
 | `scripts/inject.mjs` | 自动注入：`link:` 安装进开发 profile 并验证组合（幂等） |
+| `scripts/pack-release.mjs` | 离线发行：`pnpm pack` 出 tgz、按 `release/plugins.lock.json` 校验完整性、离线装临时 profile 验证 |
 | `scripts/dev.mjs` | 开发入口：watch 重建 + 启动 `dsh web` |
 | `dev/cordis.patch.yml` | 开发调试覆盖层，`pnpm dev` 经 `--patch` 传入 |
 | `.dsh-dev/` | 隔离的开发 DSH_HOME（gitignore，勿手工修改其 profiles） |
@@ -43,6 +44,24 @@ pnpm dev        # 注入后启动 dsh web（后台 watch 重建插件）
 - 注入幂等：已安装的包跳过，可反复执行。
 - 客户端插件经 `dsh-client-modules` 扫描进 `__DSH_BOOT__` 引导清单，`lib/client.js` 由 `/plugins/??<包名>/client.js&rev=<哈希>` 路由提供，整条外部客户端插件链路已在 `dsh web` 下验证。
 - `DSH_HOME` 环境变量可指向其他 home（例如把插件注入自己的日常环境），默认 `<仓库>/.dsh-dev`。
+
+## 品牌占位插件（`@hllshiro/ui-brand`）
+
+官方 `@deepseek-ai/dsh-client-ui-brand-official` 只在 `DSH_CLIENT_BUILD_PROFILE === 'official'` 时注册侧栏品牌槽（`packages/client/ui-brand-official/src/client/index.ts:21`），local 构建下 `sidebar.brand.mark` / `sidebar.brand.name` 是空槽，首页 hero 标也会回退到官方鱼形动画。本包的第一职责是补上这四个槽，让换标检查在运行时始终有可查对象：
+
+- 本包 `cordis.patch.yml` 先按 id 停用官方行 `ui-brand-official`，再插入 `our-ui-brand`；
+- 客户端 `src/client/index.ts` 经 `ctx.slots.inject()` 占用 `sidebar.brand.mark`、`sidebar.brand.name`、`conversation.hero.frame`（HOC 帧层）、`conversation.hero.brand.mark`；
+- 只从官方包 `import type` 契约，不 import 官方值；React/Cordis 由壳的模块表提供，`lib/client.js` 只 `require('react')`。
+
+**资源与文本集中替换**：所有呈现集中在 `packages/ui-brand/src/client/branding/`——`BrandMark.ts`（占位图形，侧栏与 hero 共用）、`BrandName.ts`（侧栏名）、`HeroFrame.ts`（首页主视觉帧层与文案排版）、`locales.ts`（生成文件，勿手改）。替换品牌时只改 `brand.json` 与占位组件，不动注册逻辑。
+
+**文案来自品牌源生成**（不写死客户端文本）：构建前跑 `packages/ui-brand/scripts/generate-branding.mjs`，从 `DSH_BRAND_DIR`（默认 `../dsh-desktop-rebrand/branding`）读 `brand.json` 与 `locale/zh.json`，生成为 `src/client/branding/locales.ts`；源目录缺失或生成物过期直接构建失败，`pnpm --filter @hllshiro/ui-brand run check:brand` 可单独核对。
+
+**离线发行**：`pnpm pack:release` 构建并用 `pnpm pack` 产出 `release/artifacts/*.tgz`，按 `release/plugins.lock.json` 的 `{name, version, integrity: sha512-…}` 校验，再以 `file:` 依赖离线装入临时 profile 验证 `lib/client.js`、`cordis.patch.yml` 与模块包装格式。首次或升级版本时用 `pnpm pack:release:update` 重写锁条目（`--filter @hllshiro/ui-brand` 只重打指定包，其余锁条目原样保留）；产物线（`dsh-desktop-rebrand`）复用同一锁格式。
+
+**发布到私服**：私服是 Verdaccio（`http://192.168.2.8:4873/`），`@hllshiro` 作用域在 `~/.npmrc` 里指向它并带 authToken（token 只在本机，不进仓库）。包内 `publishConfig.registry` 固定到私服、`private` 必须去掉（只靠作用域路由防误发公网）。发布：`pnpm --filter <包名> publish --no-git-checks`（版本已被占用时先升 `version`，再从源码重新构建）。`release/plugins.lock.json` 记录的是本仓库 `pnpm pack` 产物，与私服 tgz 是两条通道，integrity 不要求相同。
+
+**验收**：装进 profile 启动后 ① 侧栏出现占位名 + 占位图形（无官方图形）② 首页出现 hero 占位 ③ 壳层负责窗口标题/关于的占位厂商文案 ④ 产物扫描无官方品牌残留（`local` 构建的 `本地构建`、`FishLogo`、`PixelWhale` 等，由 `pack:release` 校验）。
 
 ## 开发循环
 

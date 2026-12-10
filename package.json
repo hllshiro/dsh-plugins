@@ -6,6 +6,8 @@
     "build": "pnpm -r --if-present build",
     "check": "tsc --noEmit",
     "inject": "pnpm run build && node scripts/inject.mjs",
+    "pack:release": "node scripts/pack-release.mjs",
+    "pack:release:update": "node scripts/pack-release.mjs --update",
     "dev": "pnpm run inject && node scripts/dev.mjs"
   },
   "devDependencies": {

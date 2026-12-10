@@ -1,5 +1,10 @@
-# 我们的插件行：insert 进组合，行 id 以 our- 前缀避免与官方行冲突
-# 发行组合中另需 patch 禁用官方品牌行 ui-brand-official（见 dev/cordis.patch.yml 示例）
+# 1) 停用官方品牌行：它只会在 DSH_CLIENT_BUILD_PROFILE === 'official' 时注册侧栏品牌槽，
+#    local 构建下侧栏槽为空、hero 标回退到官方鱼形动画。行由 web-app bundle 以
+#    id: ui-brand-official 插入，这里在后续组合层按 id 关闭。
+- id: ui-brand-official
+  disabled: true
+
+# 2) 插入自有品牌行，占用四个品牌槽（行 id 以 our- 前缀避免与官方行冲突）。
 - insert:
     - id: our-ui-brand
       name: '@hllshiro/ui-brand'

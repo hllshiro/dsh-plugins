@@ -41,7 +41,8 @@ export function runDsh(args, { capture = false } = {}) {
   return result.stdout ?? ''
 }
 
-// 插件包 = 声明 dsh.bundle 的 packages/* 子目录；行 id 取其 cordis.patch.yml 的 insert 行
+// 插件包 = 声明 dsh.bundle 的 packages/* 子目录；行 id 取自其 cordis.patch.yml 中
+// name 与包名匹配的 insert 行（patch 里可能在 insert 之前先按 id 关闭官方行）。
 export function pluginPackages() {
   const packages = []
   for (const entry of readdirSync(join(repoRoot, 'packages'), { withFileTypes: true })) {
@@ -52,8 +53,10 @@ export function pluginPackages() {
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
     if (manifest.dsh?.bundle?.patch === undefined) fail(`${manifest.name} 未声明 dsh.bundle.patch，无法注入`)
     const patch = readFileSync(join(dir, manifest.dsh.bundle.patch), 'utf8')
-    const rowId = /^ *- id: *(\S+)/m.exec(patch)?.[1]
-    if (rowId === undefined) fail(`${manifest.name} 的 ${manifest.dsh.bundle.patch} 没有 insert 行 id`)
+    const quoted = manifest.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const named = new RegExp(`- id: *(\\S+)\\s*\\n\\s+name: *['"]?${quoted}['"]?`).exec(patch)
+    const rowId = named?.[1] ?? /- insert:\s*\n\s*- id: *(\S+)/.exec(patch)?.[1]
+    if (rowId === undefined) fail(`${manifest.name} 的 ${manifest.dsh.bundle.patch} 没有对应的 insert 行 id`)
     packages.push({ name: manifest.name, dir, rowId })
   }
   if (packages.length === 0) fail('packages/ 下没有插件包')

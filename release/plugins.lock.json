@@ -1,0 +1,19 @@
+{
+  "plugins": [
+    {
+      "name": "@hllshiro/business-example",
+      "version": "0.1.0",
+      "integrity": "sha512-ZmaX67VOUQ2eZZl9KtlxPER0+YjwxBlwWEzqYE7UpcREHjAIePa3f4DJY12+dMKv7ZB3ST4sxjxPWI2rzCXp6Q=="
+    },
+    {
+      "name": "@hllshiro/dsh-lanpost-bridge",
+      "version": "0.1.4",
+      "integrity": "sha512-K4j/Co016fJxtrGha3YdFHQxFWl/FrmJ128jGq+DhIszSw4uYxWa7p1Z4eUJkLc4QXTQkf8SvnELUMVAeW7o0w=="
+    },
+    {
+      "name": "@hllshiro/ui-brand",
+      "version": "0.2.0",
+      "integrity": "sha512-V9GHG+y9JxxlsCcvn0jyS6KsdhAMH+WBH3l8xudN2sKXU3ieEOayIuy53pOaYD6a69AArhYtFuHLtK0rAUjA0w=="
+    }
+  ]
+}
