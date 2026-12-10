@@ -11,6 +11,10 @@ lib/
 *.zip
 .DS_Store
 
+# pnpm 本地 store 与缓存
+.pnpm-store/
+.pnpm-cache/
+
 # 离线打包产物（锁文件 release/plugins.lock.json 需提交）
 .pack-verify/
 release/artifacts/
