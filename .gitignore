@@ -19,3 +19,6 @@ lib/
 .pack-verify/
 release/artifacts/
 
+# 调研用的外部仓库克隆
+.scratch/
+
