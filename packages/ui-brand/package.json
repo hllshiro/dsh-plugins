@@ -33,6 +33,8 @@
   "scripts": {
     "generate:brand": "node scripts/generate-branding.mjs",
     "check:brand": "node scripts/generate-branding.mjs --check",
+    "apply:claude-style": "node scripts/apply-claude-style.mjs",
+    "check:claude-style": "node scripts/apply-claude-style.mjs --check",
     "build": "node scripts/generate-branding.mjs && tsdown",
     "dev": "node scripts/generate-branding.mjs && tsdown --watch"
   },
