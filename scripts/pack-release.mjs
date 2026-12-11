@@ -4,7 +4,7 @@
 // 用法：
 //   node scripts/pack-release.mjs            # 构建、打包、按 release/plugins.lock.json 复验
 //   node scripts/pack-release.mjs --update   # 首次或有意升级时重写锁条目
-//   node scripts/pack-release.mjs --update --filter @hllshiro/ui-brand   # 只重打指定包
+//   node scripts/pack-release.mjs --update --filter @hllshiro/business-example   # 只重打指定包
 //   node scripts/pack-release.mjs --skip-build / --no-verify
 //
 // dsh-desktop-rebrand 产物线复用同一格式：plugins.lock.json 用 integrity: "sha512-<base64>"，

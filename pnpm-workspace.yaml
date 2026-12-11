@@ -1,5 +1,7 @@
 packages:
   - 'packages/*'
+  # 子模块由自己的 npm 工具链安装与构建，不参与本仓库的 workspace 链接
+  - '!packages/dsh-ui-style'
 
 allowBuilds:
   '@deepseek-ai/dsh-subprocess-local': true

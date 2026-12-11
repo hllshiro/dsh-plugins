@@ -1,0 +1,3 @@
+[submodule "packages/dsh-ui-style"]
+	path = packages/dsh-ui-style
+	url = https://github.com/hllshiro/dsh-ui-style.git

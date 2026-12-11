@@ -43,10 +43,14 @@ export function runDsh(args, { capture = false } = {}) {
 
 // 插件包 = 声明 dsh.bundle 的 packages/* 子目录；行 id 取自其 cordis.patch.yml 中
 // name 与包名匹配的 insert 行（patch 里可能在 insert 之前先按 id 关闭官方行）。
+// 子模块由自己的 npm 工具链构建，不在本仓库注入。
+const SUBMODULES = new Set(['dsh-ui-style'])
+
 export function pluginPackages() {
   const packages = []
   for (const entry of readdirSync(join(repoRoot, 'packages'), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
+    if (SUBMODULES.has(entry.name)) continue
     const dir = join(repoRoot, 'packages', entry.name)
     const manifestPath = join(dir, 'package.json')
     if (!existsSync(manifestPath)) continue

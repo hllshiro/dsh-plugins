@@ -32,10 +32,10 @@ pnpm dev        # 注入后启动 dsh web（后台 watch 重建插件）
 | 包 | 行 id | 类型 | 职责 |
 |---|---|---|---|
 | `@hllshiro/business-example` | `our-business-example` | host | 业务系统对接插件模板，每个业务系统一个 |
-| `@hllshiro/ui-brand` | `our-ui-brand` | client | 自有品牌呈现（四个品牌 slot） |
+| `@hllshiro/dsh-ui-style`（子模块 `packages/dsh-ui-style`） | `ui-skin-claude-style` | host+client | 主题载体：完整界面皮肤、品牌方案与吉祥物 |
 | `@hllshiro/dsh-lanpost-bridge` | `our-dsh-lanpost-bridge` | host+client | DSH ↔ lanpost-im 适配（工具发消息、入站驱动会话、设置页） |
 
-行 id 一律以 `our-` 开头，与官方配置行区分；各插件的机制归属与开发要点见各包 `src/index.ts` 注释与 `AGENTS.md`。
+仓库内的自有插件行 id 一律以 `our-` 开头，与官方配置行区分；各插件的机制归属与开发要点见各包 `src/index.ts` 注释与 `AGENTS.md`。子模块是 fork，沿用上游的行 id `ui-skin-claude-style`。
 
 ## 注入机制
 
@@ -45,15 +45,13 @@ pnpm dev        # 注入后启动 dsh web（后台 watch 重建插件）
 - 客户端插件经 `dsh-client-modules` 扫描进 `__DSH_BOOT__` 引导清单，`lib/client.js` 由 `/plugins/??<包名>/client.js&rev=<哈希>` 路由提供，整条外部客户端插件链路已在 `dsh web` 下验证。
 - `DSH_HOME` 环境变量可指向其他 home（例如把插件注入自己的日常环境），默认 `<仓库>/.dsh-dev`。
 
-## 品牌占位插件（`@hllshiro/ui-brand`）
+## 主题载体（子模块 `packages/dsh-ui-style`）
 
-官方 `@deepseek-ai/dsh-client-ui-brand-official` 只在 `DSH_CLIENT_BUILD_PROFILE === 'official'` 时注册侧栏品牌槽（`packages/client/ui-brand-official/src/client/index.ts:21`），local 构建下 `sidebar.brand.mark` / `sidebar.brand.name` 是空槽，首页 hero 标也会回退到官方鱼形动画。本包的第一职责是补上这四个槽，让换标检查在运行时始终有可查对象：
+完整界面皮肤来自 fork 的 `@hllshiro/dsh-ui-style`（上游 `Nwflower/dsh-claude-style`），以 git 子模块 `packages/dsh-ui-style` 引入，不再在 `packages/` 下维护第二份品牌插件。子模块有自己的 npm 工具链：`pnpm install` 与 `npm run build` 在子模块目录里执行，根仓库的 `pnpm run check`、`pnpm run build`、`pnpm run inject` 跳过它。
 
-- 本包 `cordis.patch.yml` 先按 id 停用官方行 `ui-brand-official`，再插入 `our-ui-brand`；
-- 客户端 `src/client/index.ts` 经 `ctx.slots.inject()` 占用 `sidebar.brand.mark`、`sidebar.brand.name`、`conversation.hero.frame`（HOC 帧层）、`conversation.hero.brand.mark`；
-- 只从官方包 `import type` 契约，不 import 官方值；React/Cordis 由壳的模块表提供，`lib/client.js` 只 `require('react')`。
-
-**资源与文本集中替换**：所有呈现集中在 `packages/ui-brand/src/client/branding/`——`BrandMark.ts`（占位图形，侧栏与 hero 共用）、`BrandName.ts`（侧栏名）、`HeroFrame.ts`（首页主视觉帧层与文案排版）、`locales.ts`（生成文件，勿手改）。替换品牌时只改 `brand.json` 与占位组件，不动注册逻辑。
+- 子模块 `cordis.patch.yml` 插入自己的行 `ui-skin-claude-style`（`name: '@hllshiro/dsh-ui-style'`），与官方 `ui-brand-official` 并存；
+- 内网品牌（名称、图形、配色方案）作为载体自带的默认品牌方案随包发布，由 `packages/dsh-ui-style/brand/defaults.json` 与 `scripts/apply-default-brand.mjs` 写入 profile 配置与 `$DSH_HOME/dsh-ui-style/`，不修改皮肤逻辑；
+- 吉祥物、设置界面、消息操作等皮肤能力全部由载体继承，后续在载体仓库里单独提交。
 
 **文案来自品牌源生成**（不写死客户端文本）：构建前跑 `packages/ui-brand/scripts/generate-branding.mjs`，从 `DSH_BRAND_DIR`（默认 `../dsh-desktop-rebrand/branding`）读 `brand.json` 与 `locale/zh.json`，生成为 `src/client/branding/locales.ts`；源目录缺失或生成物过期直接构建失败，`pnpm --filter @hllshiro/ui-brand run check:brand` 可单独核对。
 
