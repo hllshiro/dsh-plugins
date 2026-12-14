@@ -45,3 +45,4 @@ DSH 插件的开发仓库：pnpm workspace，一个插件一个包，经 `link:`
 - 换标工作、构建发行策略、验证清单：`../ai-agent-plan/README.md` 第 6、7、9 节（做品牌或打包相关改动前读）。
 - DSH 机制细节（事件三域、能力接缝、slot、组合层序）：`../ai-agent-plan/docs/04-dsh-架构详解.html`（写拦截器、注册工具、调 slot 前读）。
 - DSH API 事实：`../deepseek-harness` 仓库源码（API 处于 pre-stable，第三方指南仅作辅助）。
+- 插件开发规范（隔离实例、工程约定、验收清单）：`docs/plugin-development-standard.md`。
