@@ -2,6 +2,18 @@
 
 DSH 插件的开发仓库：pnpm workspace，一个插件一个包，经 `link:` 注入隔离的 DSH 运行时开发调试。结构、命令、注入机制见 README.md；需求硬约束（不改 DSH 源码、技能无明文文件、会话层拦截、换标、构建解耦）见 `../ai-agent-plan/README.md`。
 
+## 插件开发规范（强制）
+
+任何插件开发任务开始前，必须阅读 `docs/plugin-development-standard.md`，并遵守以下硬性边界。完整规范正文是该文档的一部分，详细命令、验收清单与事故处置以该文档为准。
+
+- 开发实例只使用 `<仓库>\.dsh-dev` 作为 `DSH_HOME`。启动前显式覆盖 `DSH_HOME`，清除其余 `DSH_*` 变量；不得继承父进程的 `DSH_HOME`、`DSH_PROFILE`、`DSH_WEB_URL`。
+- 开发实例固定 `127.0.0.1:3080`，带 `--patch dev/cordis.patch.yml --no-open`；日常实例的 `127.0.0.1:55229` 只读，不连接、不重启、不调试、不执行浏览器自动化。
+- 启动前检查隔离主目录与 3080 端口；开发前后对比日常 desktop profile 的清单哈希、55229 的监听进程与启动时间。任何不一致立即停止。
+- 禁止在 `C:\Users\18037\.dsh` 内运行包管理命令；禁止手工编辑任何 profile 的 `package.json`、`cordis.patch.yml`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`。
+- 插件安装到日常实例只能通过插件管理器，并且需要用户确认；安装前必须在相同 DSH 版本上完成规范第 6 节的验收。
+- 插件配置、设置、凭据、会话、存储通过 `$DSH_HOME` 下的服务读写；不得写到 `$DSH_HOME` 之外的固定路径。
+- 违反上述任一条时，停止任务并按规范第 9 节处置。
+
 ## 完成判据
 
 每个改动收尾必须全部满足：
